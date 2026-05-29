@@ -1,9 +1,11 @@
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import PropTypes from "prop-types";
+import {useNavigate} from "react-router-dom";
 import {motion} from "framer-motion";
 import Button from "../../../components/UI/Button.jsx";
 import Loader from "../../../components/Loader.jsx";
 import useCustomToast from "../../../hooks/useCustomToast.jsx";
+import UserAvatar from "../../../components/UI/UserAvatar.jsx";
 
 const variants = {
     initial: {
@@ -22,16 +24,30 @@ const variants = {
 
 function Join({ socket, roomId }) {
 
+    const navigate = useNavigate();
     const usernameRef = useRef(null);
-    const [user, setUser] = useState({name: "", avatar: socket.actions.getRandomAvatar()});
-    const [avatarLoaded, setAvatarLoaded] = useState(false);
+    const [user, setUser] = useState({name: "", avatar: ""});
+    const [localRoomId, setLocalRoomId] = useState(roomId || "");
     const [showLoader, setShowLoader] = useState(false);
     const { CustomToastModal, showToast } = useCustomToast();
 
+    // Sync localRoomId if roomId prop updates externally
+    useEffect(() => {
+        setLocalRoomId(roomId || "");
+    }, [roomId]);
+
     const handleJoinRoomClick = () => {
+        if (!localRoomId || localRoomId.length < 2) {
+            showToast("Enter a valid Room ID");
+            return;
+        }
         if (user.name && user.name.length >= 2) {
             setShowLoader(true);
-            socket.actions.joinRoom(roomId, user.name, user.avatar, (res) => {
+            
+            // Sync route and navigate upon clicking join
+            navigate(`/room/${localRoomId}`, { replace: true });
+            
+            socket.actions.joinRoom(localRoomId, user.name, user.avatar, (res) => {
                 if (!res.success) {
                     setShowLoader(false);
                     showToast(res.message);
@@ -57,43 +73,35 @@ function Join({ socket, roomId }) {
 
                 <CustomToastModal/>
 
-                {/*background*/}
-                <motion.div initial={{opacity: 0}}
-                            animate={{opacity: 0.75, transition: {duration: 0.5, ease: "easeIn"}}}
-                            className="absolute h-full w-full bg-layerBlur1 bg-no-repeat bg-cover bg-center blur-[150px]"/>
-
-                {/*input box*/}
+                {/* Flat, clean dark card container without glowing/neon shadows */}
                 <motion.div variants={variants} initial="initial" animate="final"
-                            className="relative flex flex-col items-center justify-center shadow-2xl px-7 py-5 min-w-80 bg-colorSurface border border-colorSurfaceLight rounded-2xl text-sm
-                            before:absolute before:-top-14 before:size-32 before:bg-colorSurface before:border-t before:border-r before:-rotate-45 before:border-colorSurfaceLight before:rounded-full">
+                            className="relative flex flex-col items-center justify-center px-7 py-8 min-w-80 bg-[#0c0c0c] border border-colorSurfaceLight rounded-2xl text-sm shadow-2xl">
 
-                    {
-                        !avatarLoaded && <div className="absolute z-[2] -top-[2.8rem] size-[6.8rem] p-3 bg-colorSurfaceLight/20 rounded-full animate-pulse" ></div>
-                    }
-                    <motion.img className="absolute z-[2] -top-14 size-32 p-3" initial={{opacity: 0}}
-                                animate={avatarLoaded && {opacity: 1, transition: {duration: 0.5, ease: "easeIn"}}}
-                                src={user.avatar} alt="User Avatar"
-                                onLoad={() => setAvatarLoaded(true)}
-                                onContextMenu={(e) => e.preventDefault()}/>
+                    {/* Integrated dynamic cyber initials avatar - flat clean styling */}
+                    <UserAvatar name={user.name} size="lg" className="absolute z-[2] -top-16 border border-colorSurfaceLight" />
 
-                    <label htmlFor="roomId" className="text-textSecondary text-start w-full inline-block mt-14">Room Id</label>
+                    <label htmlFor="roomId" className="text-textSecondary text-start w-full inline-block mt-16 font-mono uppercase tracking-widest text-[10px]">Room Id</label>
                     <input id="roomId"
-                           className="w-full px-3 py-2 mt-1.5 text-base sm:text-sm rounded-md border border-colorSurfaceLight bg-colorSurfaceVariant outline-0"
+                           className="w-full px-3 py-2 mt-1.5 text-base sm:text-sm rounded-md border border-colorSurfaceLight bg-colorSurfaceVariant text-textPrimary outline-none focus:border-[#00FF66]/30 transition-all duration-200 font-mono"
                            type="text"
-                           disabled={true}
-                           value={roomId}/>
+                           required={true}
+                           onChange={(e) => {
+                               const val = e.target.value.toString().toLowerCase().replace(/[^a-zA-Z0-9_-]/g, "");
+                               setLocalRoomId(val);
+                           }}
+                           value={localRoomId}/>
 
-                    <label htmlFor="username" className="text-textSecondary text-start w-full inline-block mt-3.5">Username</label>
+                    <label htmlFor="username" className="text-textSecondary text-start w-full inline-block mt-4 font-mono uppercase tracking-widest text-[10px]">Username</label>
                     <input ref={usernameRef}
                            id="username"
-                           className="w-full px-3 py-2 mt-1.5 mb-3 text-base sm:text-sm rounded-md border border-colorSurfaceLight bg-colorSurfaceVariant outline-0"
+                           className="w-full px-3 py-2 mt-1.5 mb-3 text-base sm:text-sm rounded-md border border-colorSurfaceLight bg-colorSurfaceVariant text-textPrimary outline-none focus:border-[#00FF66]/30 transition-all duration-200"
                            type="text" placeholder="john"
                            required={true}
                            onInput={handleInputChange}
                            value={(user && user.name.toLowerCase()) || ""}
                            onKeyDown={(e) => e.key.toString().toLowerCase() === "enter" && handleJoinRoomClick()}/>
 
-                    <Button className="w-full my-3.5"
+                    <Button className="w-full my-3.5 !text-black font-semibold"
                             label="Join"
                             effect={{ click: { scale: 0.95 } }}
                             onClick={handleJoinRoomClick}/>

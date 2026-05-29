@@ -250,11 +250,11 @@ function Chat({ socket }) {
                     }
                 </div>
                 <div
-                    className="relative flex items-center gap-3 w-full mb-4 mt-2 p-2 text-sm rounded-xl border border-colorSurfaceLight bg-colorSurfaceVariant">
+                    className="relative flex items-center gap-3 w-full mb-4 mt-2 p-2 text-sm rounded-xl border border-colorSurfaceLight bg-colorSurfaceVariant focus-within:border-[#00FF66]/50 focus-within:shadow-[0_0_15px_rgba(0,255,102,0.15)] transition-all duration-200">
 
                     {showSuggestions && (
-                        <div className="absolute bottom-[calc(100%+8px)] left-2 z-[50] w-48 rounded-xl border border-colorSurfaceLight bg-colorSurface p-1.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
-                            <div className="px-2.5 py-1 text-xs text-textSecondary select-none">
+                        <div className="absolute bottom-[calc(100%+8px)] left-2 z-[50] w-48 rounded-xl border border-[#00FF66]/30 bg-colorSurface p-1.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                            <div className="px-2.5 py-1 text-xs text-textSecondary select-none font-mono tracking-wider">
                                 Suggestions
                             </div>
                             {suggestionList.map((item, idx) => (
@@ -262,17 +262,17 @@ function Chat({ socket }) {
                                     key={item}
                                     onClick={() => autocompleteMention(item)}
                                     className={cn(
-                                        "flex items-center gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors duration-150 text-sm font-medium",
+                                        "flex items-center gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors duration-150 text-sm font-medium font-mono",
                                         idx === activeSuggestionIndex 
-                                            ? "bg-colorSurfaceLight text-[#3b82f6]" 
+                                            ? "bg-[#00FF66]/10 text-[#00FF66]" 
                                             : "text-textPrimary hover:bg-colorSurfaceLight/50"
                                     )}
                                 >
-                                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-[#3b82f6] text-xs">
+                                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#00FF66]/10 text-[#00FF66] text-xs">
                                         🤖
                                     </div>
-                                    <span className="text-[#3b82f6]">{item}</span>
-                                    <span className="ms-auto text-[10px] text-textSecondary bg-colorSurfaceLight px-1.5 py-0.5 rounded uppercase">tab</span>
+                                    <span className={idx === activeSuggestionIndex ? "text-[#00FF66]" : "text-textPrimary"}>{item}</span>
+                                    <span className="ms-auto text-[9px] text-textSecondary bg-colorSurfaceLight px-1.5 py-0.5 rounded uppercase">tab</span>
                                 </div>
                             ))}
                         </div>
@@ -285,13 +285,13 @@ function Chat({ socket }) {
                         className={cn("bg-transparent p-2 rounded-full flex items-center justify-center self-end cursor-pointer")}
                         onClick={() => pickerRef.current.click()}
                         onMouseDown={(e) => e.preventDefault()}>
-                        <Paperclip size="18" color={"#838C96"}/>
+                        <Paperclip size="18" className="text-textSecondary hover:text-[#00FF66] transition-colors" />
                     </div>
 
                     <textarea
                         ref={inputRef}
                         rows={1}
-                        className="text-base sm:text-sm field-sizing-content w-full bg-transparent outline-none whitespace-pre-wrap resize-none overflow-auto max-h-[130px]"
+                        className="text-base sm:text-sm field-sizing-content w-full bg-transparent outline-none whitespace-pre-wrap resize-none overflow-auto max-h-[130px] text-textPrimary"
                         placeholder="Write your message"
                         value={inputMessage}
                         onChange={handleTextareaChange}
@@ -326,14 +326,14 @@ function Chat({ socket }) {
                         }}
                     />
                     <div
-                        className={cn("bg-colorSurfaceLight p-2 rounded-full flex items-center justify-center self-end", inputMessage?.length > 0 ? "cursor-pointer text-primaryText bg-gradient-to-br from-colorPrimary to-colorPrimaryDark transition-all duration-100" : "text-textSecondary cursor-default")}
+                        className={cn("bg-colorSurfaceLight p-2 rounded-full flex items-center justify-center self-end", inputMessage?.length > 0 ? "cursor-pointer text-primaryText bg-gradient-to-br from-colorPrimary to-colorPrimaryDark transition-all duration-100 shadow-[0_0_10px_rgba(0,255,102,0.2)]" : "text-textSecondary cursor-default")}
                         onClick={(e) => {
                             e.stopPropagation();
                             e.preventDefault();
                             sendTextMessage();
                         }}
                         onMouseDown={(e) => e.preventDefault()}>
-                        <ArrowUpFromDot size="17" className="rotate-45"/>
+                        <ArrowUpFromDot size="17" className={cn("rotate-45 transition-colors duration-100", inputMessage?.length > 0 ? "text-black" : "text-textSecondary")}/>
                     </div>
                 </div>
             </div>

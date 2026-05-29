@@ -1,27 +1,24 @@
 import PropTypes from "prop-types";
 import cn from "../../utils/cn.util.js";
-import img_glow from "../../assets/images/img_glow.png";
-import img_main_bg from "../../assets/images/img_main_bg.webp";
 
-function MainBackground({ children, isBackgroundBlur = false, backgroundOpacity = 1, glowOpacity = 1, className }) {
+function MainBackground({ children, className }) {
     return (
-        <section className="relative size-full overflow-hidden">
-            <div
-                className="absolute size-full bg-cover bg-center bg-no-repeat
-                before:absolute before:size-full before:bg-gradient-to-t before:from-colorBackground before:to-transparent"
+        <section className="relative size-full overflow-hidden bg-black">
+            {/* Cyber Grid Background */}
+            <div 
+                className="absolute inset-0 pointer-events-none opacity-20"
                 style={{
-                    opacity: backgroundOpacity,
-                    backgroundImage: `url(${img_main_bg})`,
-                    filter: isBackgroundBlur ? "blur(25px)" : ""
+                    backgroundImage: `
+                        linear-gradient(to right, rgba(0, 255, 102, 0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(0, 255, 102, 0.08) 1px, transparent 1px)
+                    `,
+                    backgroundSize: '40px 40px',
+                    maskImage: 'radial-gradient(ellipse at center, black, transparent 80%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse at center, black, transparent 80%)'
                 }}
             />
-            <div
-                className="absolute -bottom-16 left-0 right-0 mx-auto h-[70vh] w-full bg-cover bg-bottom bg-no-repeat blur-3xl"
-                style={{
-                    opacity: glowOpacity,
-                    backgroundImage: `url(${img_glow})`
-                }}
-            />
+
+            {/* Main Content */}
             <div className={cn("relative z-[2]", className)}>
                 {children}
             </div>
@@ -31,9 +28,6 @@ function MainBackground({ children, isBackgroundBlur = false, backgroundOpacity 
 
 MainBackground.propTypes = {
     children: PropTypes.node.isRequired,
-    backgroundOpacity: PropTypes.number,
-    isBackgroundBlur: PropTypes.bool,
-    glowOpacity: PropTypes.number,
     className: PropTypes.string,
 };
 
